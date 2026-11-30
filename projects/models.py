@@ -1,0 +1,39 @@
+from django.conf import settings
+from django.db import models
+
+
+class Project(models.Model):
+    STATUS_OPEN = "open"
+    STATUS_CLOSED = "closed"
+    STATUS_CHOICES = [
+        (STATUS_OPEN, "Открыт"),
+        (STATUS_CLOSED, "Закрыт"),
+    ]
+
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="owned_projects",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    github_url = models.URLField(blank=True)
+    status = models.CharField(
+        max_length=6, choices=STATUS_CHOICES, default=STATUS_OPEN
+    )
+    participants = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="participated_projects",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def is_open(self):
+        return self.status == self.STATUS_OPEN
